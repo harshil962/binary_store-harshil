@@ -1,0 +1,242 @@
+<style>
+     .sub-title-video{
+       color: #7E7E7E;
+       font-size:20px;
+     }
+     .{{ section.id }}-padding{
+       padding-block:{{ section.settings.padding-mob-top }}px {{ section.settings.padding-mob-btm }}px;background-color:{{ section.settings.bg_color }};text-align:center;
+     }
+     .video-section-wrapper{
+       position: relative;
+     }
+     .video-section-wrapper .stored-video video{
+      height: 500px;
+      border-radius: 10px;
+       /* width:100%;
+       height:533px; */
+       /* width: auto;
+       height: 533px;
+       max-width: 300px; */
+     }
+    .video-section-wrapper .swiper-button-next:after,.video-section-wrapper .swiper-button-prev:after{
+      content:none;
+    }
+      .video-section-wrapper .swiper-button-next.next_{{section.id}}{
+         /* right:-60px; */
+         width: 40px;
+         height: 40px;
+         background-color: #fff;
+         border-radius: 25px;
+         padding: 10px;
+       }
+       .video-section-wrapper .swiper-button-prev.prev_{{ section.id }} {
+         /* left: -70px; */
+         width: 40px;
+         height: 40px;
+         background-color: #fff;
+         border-radius: 25px;
+         padding: 10px;
+       }
+     .video-section-wrapper .video-swiper-{{ section.id }} .swiper-wrapper .stored-video video{
+       /* border-radius:20px; */
+       /* object-fit: fill; */
+       /* object-fit: cover; */
+     }
+     .{{ section.id }}-padding .video-section h2{
+       padding-bottom:20px;
+     }
+     .{{ section.id }}-padding .video-section p.center.sub-title-video{
+       padding-bottom:30px;
+     }
+     @media screen and (min-width:750px) {
+        .{{ section.id }}-padding{
+          padding-block:{{ section.settings.padding-top }}px {{ section.settings.padding-btm }}px;
+        }
+     }
+    @media screen and (max-width:750px){
+    h2.title.inline-richtext.h1.center.custom-title {
+      font-size: 20px;
+  }
+    }
+</style>
+
+<div class="page-width {{ section.id }}-padding">
+  <div class="video-section">
+    {% if section.settings.heading != blank %}
+      <h2>{{ section.settings.heading }}</h2>
+    {% endif %}
+    {% if section.settings.subheading != blank %}
+      <p class="center sub-title-video">{{ section.settings.subheading }}</p>
+    {% endif %}
+    <div class="video-section-wrapper">
+      <div class="swiper-button-next next_{{ section.id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="17" viewBox="0 0 28 17" fill="none">
+          <g clip-path="url(#clip0_159_198)">
+          <path d="M0.5 8.23395L27.266 8.22095" stroke="#4B4B4B" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19.9919 15.735L27.4919 8.22097L19.9919 0.70697" stroke="#4B4B4B" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <defs>
+          <clipPath id="clip0_159_198">
+          <rect width="27.993" height="16.442" fill="white"/>
+          </clipPath>
+          </defs>
+        </svg>
+      </div>
+      <div class="swiper video-swiper-{{ section.id }}">
+        {% assign desktprev = section.settings.desktop_view %}
+        <div class="swiper-wrapper">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              {% when 'video-stored' %}
+                <div class="stored-video swiper-slide" {{ block.shopify_attributes }}>
+                  {{ block.settings.video| media_tag: controls: true, disablePictureInPicture: true, muted:true, controlsList: 'nodownload noplaybackrate' | poster | replace: '_small', ''
+                  }}
+                </div>
+            {% endcase %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="swiper-button-prev prev_{{ section.id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="17" viewBox="0 0 28 17" fill="none">
+          <g clip-path="url(#clip0_159_199)">
+          <path d="M27.4919 8.23395L0.725945 8.22095" stroke="#4B4B4B" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 15.735L0.5 8.22097L8 0.70697" stroke="#4B4B4B" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <defs>
+          <clipPath id="clip0_159_199">
+          <rect width="27.993" height="16.442" fill="white"/>
+          </clipPath>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  $(document).ready(function(){
+    var desktop_slider = "{{ desktprev }}";
+    // console.log(desktop_slider);
+    var swiper = new Swiper(".video-swiper-{{ section.id }}", {
+      slidesPerView: 1,
+      freeMode: false,
+      preventClicks: false,
+      {% if section.settings.auto_play %}
+        autoplay: {
+          delay: 2000,
+          disableOnInteraction: true
+        },
+      {% endif %}
+      navigation: {
+        nextEl: ".next_{{ section.id }}",
+        prevEl: ".prev_{{ section.id }}",
+      },
+      breakpoints: {
+        640: {
+          slidesPerView: 1,
+          spaceBetween: 25,
+        },
+        768: {
+          slidesPerView:3.5,
+          spaceBetween: 25,
+        },
+        1024: {
+          slidesPerView: desktop_slider,
+          spaceBetween: 29,
+        },
+        1600: {
+          slidesPerView: desktop_slider,
+          spaceBetween: 29,
+        },
+      },
+    });
+  });
+</script>
+{% schema %}
+{
+  "name": "Videos",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Custom content heading",
+      "default": "Title"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Custom content Subheading",
+      "default": "Subtitle"
+    },
+    {
+        "type": "range",
+        "id": "padding-top",
+        "min": 0,
+        "max": 100,
+        "default":10,
+        "step": 1,
+        "label": "Padding Top"
+    },
+    {
+        "type": "range",
+        "id": "padding-btm",
+        "min": 0,
+        "max": 100,
+        "default":10,
+        "step": 1,
+        "label": "Padding Bottom"
+    },
+    {
+        "type": "range",
+        "id": "padding-mob-top",
+        "min": 0,
+        "max": 100,
+        "default":10,
+        "step": 1,
+        "label": "Padding Mobile Top"
+    },
+    {
+        "type": "range",
+        "id": "padding-mob-btm",
+        "min": 0,
+        "max": 100,
+        "default":10,
+        "step": 1,
+        "label": "Padding Mobile Bottom"
+    },
+     {
+        "type": "range",
+        "id": "desktop_view",
+        "min": 0,
+        "max": 10,
+        "default":3,
+        "step": 0.5,
+        "label": "Number of blocks to show on desktop"
+    },
+    {
+      "type": "checkbox",
+      "id":"auto_play",
+      "default":false,
+      "label": "Auto Play Slide Show"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Shopify Hosted Video",
+      "type": "video-stored",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "A Shopify-hosted video"
+        }
+      ]
+    },
+
+  ],
+  "presets": [
+    {
+      "name": "Videos"
+    }
+  ]
+}
+{% endschema %}

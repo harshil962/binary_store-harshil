@@ -1,0 +1,220 @@
+{{ 'custom-product-information.css' | asset_url | stylesheet_tag }}
+<div class="custom-product-information page-width">
+  <div class="custom-product-blocks">
+    {% for block in section.blocks %}
+      <div {{ block.shopify_attributes }}>
+        {% case block.type %}
+          {% when 'product_title' %}
+            <{{ block.settings.heading_tag }}
+              class="product-block-title product-block-title--{{ block.settings.heading_size }}"
+            >
+              {{ product.title }}
+            </{{ block.settings.heading_tag }}>
+          {% when 'product_price' %}
+            <div class="product-block-price">
+              <span class="product-current-price">
+                {{ product.price | money }}
+              </span>
+
+              {% if product.compare_at_price > product.price %}
+                <s class="product-compare-price">
+                  {{ product.compare_at_price | money }}
+                </s>
+
+                {% if block.settings.show_sale_label %}
+                  <span class="product-sale-label">
+                    {{ block.settings.sale_label }}
+                  </span>
+                {% endif %}
+              {% endif %}
+            </div>
+
+          {% when 'product_vendor' %}
+            <p>
+              {{ product.vendor }}
+            </p>
+
+          {% when 'product_sku' %}
+            {% assign current_variant = product.selected_or_first_available_variant %}
+
+            {% if current_variant.sku != blank %}
+              <p>{{ block.settings.label }}: {{ current_variant.sku }}</p>
+            {% endif %}
+
+          {% when 'custom_text' %}
+            <p>
+              {{ block.settings.text }}
+            </p>
+          {% when 'product_description' %}
+            <div class="custom-product-description">
+              <div class="product-description-content">
+                {{ product.description }}
+              </div>
+
+              <button
+                type="button"
+                class="description-toggle"
+                aria-expanded="false"
+              >
+                Show more
+              </button>
+            </div>
+          {% when 'variant_information' %}
+            {% assign current_variant = product.selected_or_first_available_variant %}
+
+            <div class="product-variant-information">
+              {% if block.settings.show_variant_sku %}
+                <p class="variant-sku">
+                  SKU: <span data-variant-sku>{{ current_variant.sku }}</span>
+                </p>
+              {% endif %}
+
+              {% if block.settings.show_variant_availability %}
+                <p class="variant-availability">
+                  {% if current_variant.available %}
+                    <span data-variant-availability class="variant-in-stock"> In Stock </span>
+                  {% else %}
+                    <span data-variant-availability class="variant-sold-out"> Sold Out </span>
+                  {% endif %}
+                </p>
+              {% endif %}
+            </div>
+        {% endcase %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script
+  src="{{ 'custom-product-information.js' | asset_url }}"
+  defer="defer"
+></script>
+{% schema %}
+{
+  "name": "Custom product info",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "product_title",
+      "name": "Product title",
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "large"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "HTML heading tag",
+          "options": [
+            {
+              "value": "h1",
+              "label": "H1"
+            },
+            {
+              "value": "h2",
+              "label": "H2"
+            },
+            {
+              "value": "h3",
+              "label": "H3"
+            }
+          ],
+          "default": "h1"
+        }
+      ]
+    },
+    {
+      "type": "product_price",
+      "name": "Product price",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_sale_label",
+          "label": "Show sale label",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "sale_label",
+          "label": "Sale label text",
+          "default": "Sale"
+        }
+      ]
+    },
+    {
+      "type": "product_vendor",
+      "name": "Product vendor",
+      "settings": []
+    },
+    {
+      "type": "product_sku",
+      "name": "Product SKU",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "SKU label",
+          "default": "SKU"
+        }
+      ]
+    },
+    {
+      "type": "custom_text",
+      "name": "Custom text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free shipping available"
+        }
+      ]
+    },
+    {
+      "type": "product_description",
+      "name": "Product description",
+      "settings": []
+    },
+    {
+      "type": "variant_information",
+      "name": "Variant information",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_variant_sku",
+          "label": "Show variant SKU",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_variant_availability",
+          "label": "Show variant availability",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom product info"
+    }
+  ]
+}
+{% endschema %}

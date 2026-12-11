@@ -1,0 +1,119 @@
+{%- comment -%}
+  Custom Shirt Studio — 2D Layered Garment Preview Snippet
+  Reuses verified 3120x3608 Picario RGBA layers and z-index stack.
+  Usage:
+    {% render 'shirt-configurator-preview', section_id: target_section_id %}
+{%- endcomment -%}
+
+{%- liquid
+  assign preview_section_id = section_id | default: section.id
+-%}
+
+<div
+  class="shirt-configurator__preview"
+  data-shirt-configurator-preview
+  data-section-id="{{ preview_section_id | escape }}"
+>
+  <div
+    class="shirt-configurator__preview-views"
+    role="group"
+    aria-label="Shirt preview view"
+  >
+    <button
+      type="button"
+      class="shirt-configurator__preview-view-btn"
+      data-preview-view="front"
+      aria-pressed="true"
+    >
+      Front View
+    </button>
+    <button
+      type="button"
+      class="shirt-configurator__preview-view-btn"
+      data-preview-view="back"
+      aria-pressed="false"
+    >
+      Back View
+    </button>
+  </div>
+
+  <div
+    class="shirt-configurator__preview-stage"
+    data-shirt-preview-stage
+    role="img"
+    aria-label="Custom shirt 2D preview"
+  >
+    <!-- Front view layers -->
+    <img class="shirt-configurator__preview-layer" data-preview-layer="base" data-preview-view-layer="front" alt="Shirt front base" style="z-index: 1;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="sleeve" data-preview-view-layer="front" alt="Shirt sleeves" style="z-index: 2;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="placket" data-preview-view-layer="front" alt="Shirt placket" style="z-index: 3;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="pocket" data-preview-view-layer="front" alt="Shirt pocket" style="z-index: 4;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="collar" data-preview-view-layer="front" alt="Shirt collar" style="z-index: 9;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="cuff" data-preview-view-layer="front" alt="Shirt cuffs" style="z-index: 14;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="collar-base" data-preview-view-layer="front" alt="Shirt collar top button" style="z-index: 15;" hidden>
+
+    <!-- Back view layers -->
+    <img class="shirt-configurator__preview-layer" data-preview-layer="back-base" data-preview-view-layer="back" alt="Shirt back base" style="z-index: 1;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="back-sleeve" data-preview-view-layer="back" alt="Shirt back sleeves" style="z-index: 2;" hidden>
+    <img class="shirt-configurator__preview-layer" data-preview-layer="back-style" data-preview-view-layer="back" alt="Shirt back style" style="z-index: 3;" hidden>
+  </div>
+
+  <p
+    class="shirt-configurator__preview-note"
+    data-shirt-preview-note
+    role="status"
+    aria-live="polite"
+    hidden
+  ></p>
+
+  <script type="application/json" data-shirt-preview-manifest>
+    {
+      "base": {
+        "front": {{ 'picario-shirt-base.png' | asset_url | json }},
+        "backBase": {{ 'bsc-back-base.png' | asset_url | json }},
+        "backLongSleeve": {{ 'bsc-back-sleeves-long-regular.png' | asset_url | json }}
+      },
+      "collar": {
+        "COL-POLO": {{ 'bsc-collar-polo.png' | asset_url | json }},
+        "COL-CLUB": {{ 'bsc-collar-club.png' | asset_url | json }},
+        "COL-HIPS": {{ 'bsc-collar-hipster.png' | asset_url | json }},
+        "COL-HIPR": {{ 'bsc-collar-hipster-rounded.png' | asset_url | json }},
+        "COL-MADM": {{ 'bsc-collar-madmen.png' | asset_url | json }},
+        "COL-SPRD": {{ 'bsc-collar-spread-eagle.png' | asset_url | json }},
+        "COL-BAND": null,
+        "COL-PRCH": {{ 'bsc-collar-prince-charlie.png' | asset_url | json }}
+      },
+      "top_button": {
+        "COL-TOP-1": {{ 'bsc-collar-base-single-button.png' | asset_url | json }},
+        "COL-TOP-2": {{ 'bsc-collar-base-double-button.png' | asset_url | json }}
+      },
+      "sleeves": {
+        "SLV-LONG": {{ 'bsc-sleeve-long-regular.png' | asset_url | json }},
+        "SLV-SHRT": {{ 'bsc-sleeve-half.png' | asset_url | json }}
+      },
+      "cuff": {
+        "CUF-1BTN": {{ 'bsc-cuff-single-button.png' | asset_url | json }},
+        "CUF-2BTN": {{ 'bsc-cuff-double-button.png' | asset_url | json }}
+      },
+      "placket": {
+        "PLK-REG": {{ 'bsc-placket-regular.png' | asset_url | json }},
+        "PLK-FRN": {{ 'bsc-placket-french.png' | asset_url | json }},
+        "PLK-SKN": {{ 'bsc-placket-skinny.png' | asset_url | json }},
+        "PLK-CON": {{ 'bsc-placket-concealed.png' | asset_url | json }},
+        "PLK-TUX": {{ 'bsc-placket-tuxedo.png' | asset_url | json }}
+      },
+      "pocket": {
+        "PKT-NONE": null,
+        "PKT-1FLP": {{ 'bsc-pocket-single-flap.png' | asset_url | json }},
+        "PKT-2FLP": {{ 'bsc-pocket-double-flap.png' | asset_url | json }}
+      },
+      "back": {
+        "BCK-NONE": {{ 'bsc-back-no-pleats-long.png' | asset_url | json }},
+        "BCK-BOX": {{ 'bsc-back-box-pleats-long.png' | asset_url | json }},
+        "BCK-DRT": {{ 'bsc-back-darts-long.png' | asset_url | json }},
+        "BCK-DDRT": {{ 'bsc-back-deep-darts-long.png' | asset_url | json }},
+        "BCK-SIDE": {{ 'bsc-back-side-pleats-long.png' | asset_url | json }}
+      }
+    }
+  </script>
+</div>

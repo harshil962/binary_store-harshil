@@ -1,0 +1,303 @@
+{%- comment -%}
+  Custom Shirt Studio — Liquid Bootstrap Data Snippet
+  Serializes product fabric metafields, design presets, design options (via preset references),
+  standard sizes, height asset URL, and logged-in customer measurement profiles into JSON
+  compatible with createShirtConfiguratorStore(bootstrapData).
+
+  Usage:
+    {% render 'shirt-configurator-data', product: product, section_id: section.id %}
+{%- endcomment -%}
+
+{%- liquid
+  assign target_section_id = section_id | default: section.id
+  assign fabric_code = product.metafields.fabric.code.value
+  assign raw_lead_time = product.metafields.fabric.lead_time_days.value
+  assign has_valid_lead_time = false
+  assign lead_days_int = 0
+  assign initial_ship_by_date = ''
+
+  if raw_lead_time != blank
+    assign lead_days_int = raw_lead_time | plus: 0
+    if lead_days_int > 0
+      assign has_valid_lead_time = true
+      assign lead_seconds = lead_days_int | times: 86400
+      assign initial_ship_by_date = 'now' | date: '%s' | plus: lead_seconds | date: '%Y-%m-%d'
+    endif
+  endif
+
+  assign default_preset = product.metafields.fabric.default_preset.value
+  assign allowed_presets = product.metafields.fabric.allowed_presets.value
+  assign canonical_keys = 'collar,collar_stiffness,top_button,cuff,cuff_stiffness,sleeves,placket,placket_stay,pocket,buttons,thread,back,bottom,length,collar_piping,collar_contrast,cuff_contrast,placket_contrast,elbow,gusset' | split: ','
+  assign standard_sizes = shop.metaobjects.standard_size.values | sort: 'sort_order.value'
+  assign heights_asset_url = 'shirt-configurator-heights.json' | asset_url
+
+  assign monogram_fonts_json = ''
+  assign monogram_positions_json = ''
+  assign seen_monogram_tokens = '|'
+  assign monogram_handles = 'monogram-style-bold,monogram-style-italic,monogram-place-cuff,monogram-place-collar,monogram-place-chest,monogram-place-rib' | split: ','
+  assign sleeves_long_opt = shop.metaobjects.design_option['sleeves-long']
+  assign sleeves_long_code = ''
+  if sleeves_long_opt != blank and sleeves_long_opt.active.value == true and sleeves_long_opt.production_code.value != blank
+    assign sleeves_long_code = sleeves_long_opt.production_code.value
+  endif
+-%}
+
+{%- for opt_handle in monogram_handles -%}
+  {%- assign opt = shop.metaobjects.design_option[opt_handle] -%}
+  {%- if opt != blank and opt.active.value == true and opt.production_code.value != blank -%}
+    {%- assign opt_code = opt.production_code.value -%}
+    {%- assign opt_token = '|' | append: opt_code | append: '|' -%}
+    {%- unless seen_monogram_tokens contains opt_token -%}
+      {%- if opt.group.value == 'Monogram' -%}
+        {%- if opt.sub_group.value == 'Style' -%}
+          {%- capture monogram_fonts_json -%}{{ monogram_fonts_json }}{% if monogram_fonts_json != '' %},{% endif %}{"code":{{ opt_code | json }},"name":{{ opt.name.value | json }}}{%- endcapture -%}
+          {%- assign seen_monogram_tokens = seen_monogram_tokens | append: opt_code | append: '|' -%}
+        {%- elsif opt.sub_group.value == 'Placement' -%}
+          {%- capture monogram_positions_json -%}{{ monogram_positions_json }}{% if monogram_positions_json != '' %},{% endif %}{"code":{{ opt_code | json }},"name":{{ opt.name.value | json }}}{%- endcapture -%}
+          {%- assign seen_monogram_tokens = seen_monogram_tokens | append: opt_code | append: '|' -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<script type="application/json" id="ShirtConfiguratorData-{{ target_section_id | escape }}">
+{
+  "selectedFabricHandle": {{ product.handle | json }},
+  "heightsAssetUrl": {{ heights_asset_url | json }},
+  {%- if has_valid_lead_time %}
+  "initialShipByDate": {{ initial_ship_by_date | json }},
+  {%- endif %}
+  "fabrics": [
+    {
+      "handle": {{ product.handle | json }},
+      "code": {{ fabric_code | json }},
+      {%- if has_valid_lead_time %}
+      "leadTimeDays": {{ lead_days_int | json }},
+      {%- endif %}
+      "defaultPresetHandle": {{ default_preset.system.handle | json }},
+      "allowedPresetHandles": [
+        {%- if allowed_presets != blank -%}
+          {%- for preset in allowed_presets -%}
+            {%- unless forloop.first -%},{%- endunless -%}
+            {{ preset.system.handle | json }}
+          {%- endfor -%}
+        {%- endif -%}
+      ]
+    }
+  ],
+  "presets": [
+    {%- if allowed_presets != blank -%}
+      {%- for preset in allowed_presets -%}
+        {%- unless forloop.first -%},{%- endunless -%}
+        {%- liquid
+          assign preset_default_options = preset.default_options.value
+          assign preset_allowed_options = preset.allowed_options.value
+          assign is_short_sleeve_default = false
+          if preset_default_options != blank
+            for opt in preset_default_options
+              if opt.group.value == 'Cuff / Sleeve' and opt.sub_group.value == 'Sleeves' and opt.production_code.value == 'SLV-SHRT'
+                assign is_short_sleeve_default = true
+              endif
+            endfor
+          endif
+        -%}
+        {
+          "handle": {{ preset.system.handle | json }},
+          "name": {{ preset.name.value | json }},
+          "mostOpted": {% if preset.most_opted.value == true %}true{% else %}false{% endif %},
+          "summary": {{ preset.summary.value | json }},
+          "imageUrl": {% if preset.image.value != blank %}{{ preset.image.value | image_url: width: 240 | json }}{% else %}null{% endif %},
+          "defaultOptions": {
+            {%- assign first_default_written = false -%}
+            {%- if preset_default_options != blank -%}
+              {%- for opt in preset_default_options -%}
+                {%- capture mapped_key -%}{%- render 'shirt-design-option-key', group: opt.group.value, sub_group: opt.sub_group.value -%}{%- endcapture -%}
+                {%- liquid
+                  if is_short_sleeve_default
+                    if mapped_key == 'cuff' or mapped_key == 'cuff_stiffness'
+                      assign mapped_key = ''
+                    endif
+                  endif
+                -%}
+                {%- if mapped_key != '' and opt.production_code.value != blank -%}
+                  {%- if first_default_written -%},{%- endif -%}
+                  {{ mapped_key | json }}: {{ opt.production_code.value | json }}
+                  {%- assign first_default_written = true -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          },
+          "allowedOptions": {
+            {%- assign first_allowed_key_written = false -%}
+            {%- for key_name in canonical_keys -%}
+              {%- if first_allowed_key_written -%},{%- endif -%}
+              {{ key_name | json }}: [
+                {%- assign first_allowed_code_written = false -%}
+                {%- assign seen_key_codes = '|' -%}
+                {%- if preset_allowed_options != blank -%}
+                  {%- for opt in preset_allowed_options -%}
+                    {%- if opt.active.value == true and opt.production_code.value != blank -%}
+                      {%- capture mapped_key -%}{%- render 'shirt-design-option-key', group: opt.group.value, sub_group: opt.sub_group.value -%}{%- endcapture -%}
+                      {%- if mapped_key == key_name -%}
+                        {%- assign opt_code = opt.production_code.value -%}
+                        {%- assign code_token = '|' | append: opt_code | append: '|' -%}
+                        {%- unless seen_key_codes contains code_token -%}
+                          {%- if first_allowed_code_written -%},{%- endif -%}
+                          {{ opt_code | json }}
+                          {%- assign first_allowed_code_written = true -%}
+                          {%- assign seen_key_codes = seen_key_codes | append: opt_code | append: '|' -%}
+                        {%- endunless -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- if preset_default_options != blank -%}
+                  {%- for opt in preset_default_options -%}
+                    {%- if opt.production_code.value != blank -%}
+                      {%- capture mapped_key -%}{%- render 'shirt-design-option-key', group: opt.group.value, sub_group: opt.sub_group.value -%}{%- endcapture -%}
+                      {%- liquid
+                        if is_short_sleeve_default
+                          if mapped_key == 'cuff' or mapped_key == 'cuff_stiffness'
+                            assign mapped_key = ''
+                          endif
+                        endif
+                      -%}
+                      {%- if mapped_key == key_name -%}
+                        {%- assign opt_code = opt.production_code.value -%}
+                        {%- assign code_token = '|' | append: opt_code | append: '|' -%}
+                        {%- unless seen_key_codes contains code_token -%}
+                          {%- if first_allowed_code_written -%},{%- endif -%}
+                          {{ opt_code | json }}
+                          {%- assign first_allowed_code_written = true -%}
+                          {%- assign seen_key_codes = seen_key_codes | append: opt_code | append: '|' -%}
+                        {%- endunless -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- if is_short_sleeve_default and key_name == 'sleeves' and sleeves_long_code != '' -%}
+                  {%- assign long_token = '|' | append: sleeves_long_code | append: '|' -%}
+                  {%- unless seen_key_codes contains long_token -%}
+                    {%- if first_allowed_code_written -%},{%- endif -%}
+                    {{ sleeves_long_code | json }}
+                    {%- assign first_allowed_code_written = true -%}
+                    {%- assign seen_key_codes = seen_key_codes | append: sleeves_long_code | append: '|' -%}
+                  {%- endunless -%}
+                {%- endif -%}
+              ]
+              {%- assign first_allowed_key_written = true -%}
+            {%- endfor -%}
+          }
+        }
+      {%- endfor -%}
+    {%- endif -%}
+  ],
+  "optionCatalog": {
+    {%- assign seen_catalog_tokens = '|' -%}
+    {%- assign first_catalog_written = false -%}
+    {%- if allowed_presets != blank -%}
+      {%- for preset in allowed_presets -%}
+        {%- assign preset_allowed = preset.allowed_options.value -%}
+        {%- if preset_allowed != blank -%}
+          {%- for opt in preset_allowed -%}
+            {%- if opt.active.value == true and opt.group.value != 'Monogram' and opt.production_code.value != blank -%}
+              {%- assign opt_code = opt.production_code.value -%}
+              {%- assign code_token = '|' | append: opt_code | append: '|' -%}
+              {%- unless seen_catalog_tokens contains code_token -%}
+                {%- if first_catalog_written -%},{%- endif -%}
+                {{ opt_code | json }}: {
+                  "name": {{ opt.name.value | json }},
+                  "description": {{ opt.description.value | json }},
+                  "mostOpted": {% if opt.most_opted.value == true %}true{% else %}false{% endif %},
+                  "iconUrl": {% if opt.icon.value != blank %}{{ opt.icon.value | image_url: width: 120 | json }}{% else %}null{% endif %}
+                }
+                {%- assign first_catalog_written = true -%}
+                {%- assign seen_catalog_tokens = seen_catalog_tokens | append: opt_code | append: '|' -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {%- assign preset_defaults = preset.default_options.value -%}
+        {%- if preset_defaults != blank -%}
+          {%- for opt in preset_defaults -%}
+            {%- if opt.group.value != 'Monogram' and opt.production_code.value != blank -%}
+              {%- assign opt_code = opt.production_code.value -%}
+              {%- assign code_token = '|' | append: opt_code | append: '|' -%}
+              {%- unless seen_catalog_tokens contains code_token -%}
+                {%- if first_catalog_written -%},{%- endif -%}
+                {{ opt_code | json }}: {
+                  "name": {{ opt.name.value | json }},
+                  "description": {{ opt.description.value | json }},
+                  "mostOpted": {% if opt.most_opted.value == true %}true{% else %}false{% endif %},
+                  "iconUrl": {% if opt.icon.value != blank %}{{ opt.icon.value | image_url: width: 120 | json }}{% else %}null{% endif %}
+                }
+                {%- assign first_catalog_written = true -%}
+                {%- assign seen_catalog_tokens = seen_catalog_tokens | append: opt_code | append: '|' -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if sleeves_long_code != '' -%}
+      {%- assign long_token = '|' | append: sleeves_long_code | append: '|' -%}
+      {%- unless seen_catalog_tokens contains long_token -%}
+        {%- if first_catalog_written -%},{%- endif -%}
+        {{ sleeves_long_code | json }}: {
+          "name": {{ sleeves_long_opt.name.value | json }},
+          "description": {{ sleeves_long_opt.description.value | json }},
+          "mostOpted": {% if sleeves_long_opt.most_opted.value == true %}true{% else %}false{% endif %},
+          "iconUrl": {% if sleeves_long_opt.icon.value != blank %}{{ sleeves_long_opt.icon.value | image_url: width: 120 | json }}{% else %}null{% endif %}
+        }
+      {%- endunless -%}
+    {%- endif -%}
+  },
+  "monogramOptions": {
+    "fonts": [{{ monogram_fonts_json }}],
+    "positions": [{{ monogram_positions_json }}]
+  },
+  "standardSizes": [
+    {%- assign first_size_written = false -%}
+    {%- if standard_sizes != blank -%}
+      {%- for size_entry in standard_sizes -%}
+        {%- if size_entry.code.value != blank and size_entry.label.value != blank -%}
+          {%- if first_size_written -%},{%- endif -%}
+          {
+            "code": {{ size_entry.code.value | json }},
+            "label": {{ size_entry.label.value | json }}
+          }
+          {%- assign first_size_written = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  ],
+  "customer": {
+    "isAuthenticated": {% if customer %}true{% else %}false{% endif %},
+    "profiles": [
+      {%- if customer and customer.metafields.custom.measurement_profiles.value != blank -%}
+        {%- assign first_profile_written = false -%}
+        {%- for profile in customer.metafields.custom.measurement_profiles.value -%}
+          {%- if first_profile_written -%},{%- endif -%}
+          {
+            "id": {{ profile.system.id | json }},
+            "name": {{ profile.profile_name.value | json }},
+            "unit": {{ profile.unit.value | json }},
+            "collar": {{ profile.collar.value | json }},
+            "chest": {{ profile.chest.value | json }},
+            "waist": {{ profile.waist.value | json }},
+            "shoulder": {{ profile.shoulder.value | json }},
+            "sleeve_length": {{ profile.sleeve_length.value | json }},
+            "shirt_length": {{ profile.shirt_length.value | json }},
+            "height_cm": {{ profile.height_cm.value | json }}
+            {%- if profile.hip.value != blank -%},"hip": {{ profile.hip.value | json }}{%- endif -%}
+            {%- if profile.bicep.value != blank -%},"bicep": {{ profile.bicep.value | json }}{%- endif -%}
+            {%- if profile.wrist.value != blank -%},"wrist": {{ profile.wrist.value | json }}{%- endif -%}
+          }
+          {%- assign first_profile_written = true -%}
+        {%- endfor -%}
+      {%- endif -%}
+    ]
+  }
+}
+</script>

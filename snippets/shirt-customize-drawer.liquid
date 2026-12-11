@@ -1,0 +1,60 @@
+{%- comment -%}
+  Custom Shirt Studio — Collection/Grid Right-Side Customization Drawer
+  Lazily loads configurator assets only when a product card's Customize button is clicked.
+{%- endcomment -%}
+
+{{ 'shirt-customize-drawer.css' | asset_url | stylesheet_tag }}
+
+<div
+  class="shirt-customize-drawer__backdrop"
+  data-shirt-drawer-backdrop
+  hidden
+></div>
+
+<aside
+  id="ShirtCustomizeDrawer"
+  class="shirt-customize-drawer"
+  data-shirt-customize-drawer
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="ShirtCustomizeDrawerTitle"
+  aria-hidden="true"
+  hidden
+  tabindex="-1"
+  data-asset-css="{{ 'shirt-configurator.css' | asset_url }}"
+  data-asset-cart-props="{{ 'shirt-cart-properties.js' | asset_url }}"
+  data-asset-state="{{ 'shirt-configurator-state.js' | asset_url }}"
+  data-asset-configurator="{{ 'shirt-configurator.js' | asset_url }}"
+  data-asset-product-form="{{ 'product-form.js' | asset_url }}"
+>
+  <div class="shirt-customize-drawer__header">
+    <div class="shirt-customize-drawer__product-meta">
+      <h2 id="ShirtCustomizeDrawerTitle" class="shirt-customize-drawer__title" data-shirt-drawer-title>
+        Customize Shirt
+      </h2>
+      <p class="shirt-customize-drawer__subtitle">
+        <span data-shirt-drawer-fabric></span>
+        <span data-shirt-drawer-price></span>
+      </p>
+    </div>
+    <button
+      type="button"
+      class="shirt-customize-drawer__close"
+      data-shirt-drawer-close
+      aria-label="Close shirt customization drawer"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+  </div>
+
+  <div class="shirt-customize-drawer__status" data-shirt-drawer-status role="status" aria-live="polite" hidden></div>
+
+  <div class="shirt-customize-drawer__content" data-shirt-drawer-content>
+    <div class="shirt-customize-drawer__preview-col" data-shirt-drawer-preview-slot></div>
+    <div class="shirt-customize-drawer__options-col" data-shirt-drawer-options-slot></div>
+  </div>
+
+  <div class="shirt-customize-drawer__footer" data-shirt-drawer-footer></div>
+</aside>
+
+<script src="{{ 'shirt-customize-drawer.js' | asset_url }}" defer="defer"></script>

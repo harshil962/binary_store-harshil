@@ -1,0 +1,246 @@
+{%- comment -%}
+  Custom Shirt Studio — Minimal UI Shell & Preset Selector (Step 15.1)
+  Usage:
+    {% render 'shirt-configurator', product: product, section_id: section.id %}
+{%- endcomment -%}
+
+{%- liquid
+  assign target_section_id = section_id | default: section.id
+-%}
+
+{{ 'shirt-configurator.css' | asset_url | stylesheet_tag }}
+
+<div
+  class="shirt-configurator"
+  data-shirt-configurator
+  data-section-id="{{ target_section_id | escape }}"
+>
+  <button
+    type="button"
+    class="shirt-configurator__trigger button button--secondary button--full-width"
+    data-shirt-configurator-trigger
+    {%- if product != blank %}
+      data-shirt-customize-trigger
+      data-product-id="{{ product.id }}"
+      data-product-url="{{ product.url | split: '?' | first }}"
+      data-product-title="{{ product.title | escape }}"
+      data-product-price="{{ product.price | money | escape }}"
+      data-fabric-name="{{ product.metafields.fabric.fabric_name.value | escape }}"
+      aria-haspopup="dialog"
+      aria-controls="ShirtCustomizeDrawer"
+    {%- else %}
+      aria-controls="ShirtConfiguratorPanel-{{ target_section_id | escape }}"
+    {%- endif %}
+    aria-expanded="false"
+  >
+    Design Your Shirt
+  </button>
+
+  <div
+    id="ShirtConfiguratorPanel-{{ target_section_id | escape }}"
+    class="shirt-configurator__panel"
+    data-shirt-configurator-panel
+    role="region"
+    aria-label="Custom Shirt Studio"
+    hidden
+  >
+    <div class="shirt-configurator__header">
+      <h2 class="shirt-configurator__title">Custom Shirt Studio</h2>
+      <button
+        type="button"
+        class="shirt-configurator__close"
+        data-shirt-configurator-close
+        aria-label="Close Custom Shirt Studio"
+      >
+        Close
+      </button>
+    </div>
+
+    <p
+      class="shirt-configurator__status"
+      data-shirt-configurator-status
+      role="status"
+      aria-live="polite"
+      hidden
+    ></p>
+
+    {% render 'shirt-configurator-preview', section_id: target_section_id %}
+
+    <div class="shirt-configurator__section" data-shirt-section="presets">
+      <p class="shirt-configurator__section-label">Choose a Preset</p>
+      <div
+        class="shirt-configurator__presets"
+        data-shirt-configurator-presets
+        role="group"
+        aria-label="Shirt design presets"
+      ></div>
+    </div>
+
+    <div class="shirt-configurator__section" data-shirt-section="options">
+      <p class="shirt-configurator__section-label shirt-configurator__section-label--spaced">
+        Edit Design
+      </p>
+      <div
+        class="shirt-configurator__options"
+        data-shirt-configurator-options
+      ></div>
+    </div>
+
+    <div class="shirt-configurator__section" data-shirt-section="monogram">
+      <p class="shirt-configurator__section-label shirt-configurator__section-label--spaced">
+        Monogram
+      </p>
+      <div
+        class="shirt-configurator__monogram"
+        data-shirt-configurator-monogram
+      >
+      <div class="shirt-configurator__monogram-field">
+        <label
+          class="shirt-configurator__group-title"
+          for="ShirtMonogramText-{{ target_section_id | escape }}"
+        >
+          Monogram text (optional)
+        </label>
+        <input
+          type="text"
+          id="ShirtMonogramText-{{ target_section_id | escape }}"
+          class="shirt-configurator__monogram-input"
+          data-monogram-text
+          placeholder="e.g. ARK"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="shirt-configurator__monogram-group">
+        <span class="shirt-configurator__group-title">Font</span>
+        <div
+          class="shirt-configurator__group-tiles"
+          data-monogram-fonts
+          role="group"
+          aria-label="Monogram font"
+        ></div>
+      </div>
+
+      <div class="shirt-configurator__monogram-group">
+        <span class="shirt-configurator__group-title">Placement</span>
+        <div
+          class="shirt-configurator__group-tiles"
+          data-monogram-positions
+          role="group"
+          aria-label="Monogram placement"
+        ></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="shirt-configurator__section" data-shirt-section="sizing">
+      <p class="shirt-configurator__section-label shirt-configurator__section-label--spaced">
+        Sizing &amp; Measurements
+      </p>
+      <div
+        class="shirt-configurator__sizing"
+        data-shirt-configurator-sizing
+      >
+      <div class="shirt-configurator__sizing-group">
+        <span class="shirt-configurator__group-title">Sizing mode</span>
+        <div
+          class="shirt-configurator__group-tiles"
+          data-sizing-types
+          role="group"
+          aria-label="Sizing mode"
+        >
+          <button
+            type="button"
+            class="shirt-configurator__option-btn"
+            data-sizing-type="STANDARD"
+            aria-pressed="true"
+          >
+            Standard Size
+          </button>
+          <button
+            type="button"
+            class="shirt-configurator__option-btn"
+            data-sizing-type="CUSTOM"
+            aria-pressed="false"
+          >
+            Custom Measurements
+          </button>
+        </div>
+      </div>
+
+      <div class="shirt-configurator__sizing-group" data-sizing-standard-panel>
+        <span class="shirt-configurator__group-title">Size</span>
+        <div
+          class="shirt-configurator__group-tiles"
+          data-sizing-standard-sizes
+          role="group"
+          aria-label="Standard sizes"
+        ></div>
+      </div>
+
+      <div class="shirt-configurator__sizing-group" data-sizing-custom-panel hidden>
+        <div class="shirt-configurator__sizing-subgroup" data-sizing-profiles-wrap hidden>
+          <span class="shirt-configurator__group-title">Saved measurement profiles</span>
+          <div
+            class="shirt-configurator__group-tiles"
+            data-sizing-profiles
+            role="group"
+            aria-label="Saved measurement profiles"
+          ></div>
+        </div>
+
+        <div class="shirt-configurator__sizing-subgroup">
+          <span class="shirt-configurator__group-title">Measurement unit</span>
+          <div
+            class="shirt-configurator__group-tiles"
+            data-sizing-units
+            role="group"
+            aria-label="Measurement unit"
+          >
+            <button
+              type="button"
+              class="shirt-configurator__option-btn"
+              data-measurement-unit="in"
+              aria-pressed="true"
+            >
+              in
+            </button>
+            <button
+              type="button"
+              class="shirt-configurator__option-btn"
+              data-measurement-unit="cm"
+              aria-pressed="false"
+            >
+              cm
+            </button>
+          </div>
+        </div>
+
+        <div class="shirt-configurator__sizing-subgroup">
+          <span class="shirt-configurator__group-title">Body measurements</span>
+          <div
+            class="shirt-configurator__measurements-grid"
+            data-sizing-measurements
+          ></div>
+        </div>
+      </div>
+
+      <div class="shirt-configurator__sizing-group">
+        <span class="shirt-configurator__group-title">Height</span>
+        <div
+          class="shirt-configurator__group-tiles"
+          data-sizing-heights
+          role="group"
+          aria-label="Height"
+        ></div>
+      </div>
+    </div>
+    </div>
+
+    <div
+      class="shirt-configurator__summary"
+      data-shirt-configurator-summary
+      aria-live="polite"
+    ></div>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+{%- comment -%}
+  Maps a design_option metaobject's (group, sub_group) pair to its canonical
+  key in SHIRT_DESIGN_OPTION_KEYS (Step 10.2). Outputs empty string for Monogram
+  or unmapped combinations.
+
+  Usage:
+    {%- capture mapped_key -%}{%- render 'shirt-design-option-key', group: opt.group.value, sub_group: opt.sub_group.value -%}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  assign mapped_key = ''
+  case group
+    when 'Collar'
+      case sub_group
+        when 'Style'
+          assign mapped_key = 'collar'
+        when 'Stiffness'
+          assign mapped_key = 'collar_stiffness'
+        when 'Top button'
+          assign mapped_key = 'top_button'
+      endcase
+    when 'Cuff / Sleeve'
+      case sub_group
+        when 'Style'
+          assign mapped_key = 'cuff'
+        when 'Stiffness'
+          assign mapped_key = 'cuff_stiffness'
+        when 'Sleeves'
+          assign mapped_key = 'sleeves'
+      endcase
+    when 'Front / Placket'
+      case sub_group
+        when 'Style'
+          assign mapped_key = 'placket'
+        when 'Placket stay'
+          assign mapped_key = 'placket_stay'
+      endcase
+    when 'Pocket'
+      if sub_group == 'Style'
+        assign mapped_key = 'pocket'
+      endif
+    when 'Buttons'
+      case sub_group
+        when 'Style'
+          assign mapped_key = 'buttons'
+        when 'Thread'
+          assign mapped_key = 'thread'
+      endcase
+    when 'Back'
+      case sub_group
+        when 'Style'
+          assign mapped_key = 'back'
+        when 'Bottom cut'
+          assign mapped_key = 'bottom'
+        when 'Shirt length'
+          assign mapped_key = 'length'
+      endcase
+    when 'Contrast'
+      case sub_group
+        when 'Collar piping'
+          assign mapped_key = 'collar_piping'
+        when 'Collar contrast'
+          assign mapped_key = 'collar_contrast'
+        when 'Cuff contrast'
+          assign mapped_key = 'cuff_contrast'
+        when 'Placket contrast'
+          assign mapped_key = 'placket_contrast'
+        when 'Elbow patch'
+          assign mapped_key = 'elbow'
+        when 'Gusset'
+          assign mapped_key = 'gusset'
+      endcase
+  endcase
+-%}
+{{- mapped_key -}}
