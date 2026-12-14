@@ -5,28 +5,88 @@
 .template-collection #MainContent .facets-wrapper.page-width,
 .template-collection #MainContent .collection.page-width {
   width: 100%;
-  max-width: 1480px;
-  padding-left: clamp(2rem, 5vw, 6rem);
-  padding-right: clamp(2rem, 5vw, 6rem);
+  max-width: var(--page-width);
+  padding-left: clamp(2rem, 5vw, 5rem);
+  padding-right: clamp(2rem, 5vw, 5rem);
   margin-left: auto;
   margin-right: auto;
 }
 
+.template-collection #MainContent .collection-hero {
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+  background-color: rgb(var(--color-background));
+}
+
 .template-collection #MainContent .collection-hero__inner {
-  padding-top: clamp(2.8rem, 4vw, 5.2rem);
-  padding-bottom: clamp(1.8rem, 2.5vw, 3rem);
+  padding-top: clamp(2.8rem, 4vw, 4.8rem);
+  padding-bottom: clamp(2rem, 3vw, 3.4rem);
+}
+
+.template-collection #MainContent .collection-hero__breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.55);
+}
+
+.template-collection #MainContent .collection-hero__breadcrumbs a {
+  color: rgba(var(--color-foreground), 0.72);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.template-collection #MainContent .collection-hero__breadcrumbs a:hover {
+  color: rgb(var(--color-foreground));
+}
+
+.template-collection #MainContent .collection-hero__heading-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1.2rem;
 }
 
 .template-collection #MainContent .collection-hero__title {
+  font-family: var(--font-heading-family);
   font-size: clamp(2.8rem, 3.2vw, 4.4rem);
-  letter-spacing: -.035em;
-  line-height: 1.08;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
   font-weight: 500;
+  margin: 0;
+}
+
+.template-collection #MainContent .collection-hero__count {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.52);
+}
+
+.template-collection #MainContent .collection-hero__description {
+  margin-top: 1.2rem;
+  max-width: 62rem;
+  font-size: 1.45rem;
+  line-height: 1.6;
+  color: rgba(var(--color-foreground), 0.74);
+}
+
+.template-collection #MainContent .collection-hero__image-container {
+  border-radius: 0.6rem;
+  overflow: hidden;
+  border: 1px solid rgba(var(--color-foreground), 0.06);
 }
 
 .template-collection #MainContent .facets-wrapper.page-width {
-  padding-top: 1.2rem;
+  padding-top: 1.8rem;
   padding-bottom: 1.8rem;
+  margin-bottom: 1.6rem;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.07);
 }
 
 .template-collection #MainContent .facets__form {

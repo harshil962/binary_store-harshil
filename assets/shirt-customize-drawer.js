@@ -317,7 +317,7 @@
       if (sourceProductForm && els.footerSlot) {
         const clonedForm = document.importNode(sourceProductForm, true);
         rewriteSectionIds(clonedForm, origSectionId, drawerSectionId);
-        clonedForm.dataset.redirectToCheckout = 'true';
+        clonedForm.dataset.redirectToCartSummary = 'true';
         const submitBtnText = clonedForm.querySelector('[type="submit"] span');
         if (submitBtnText) {
           submitBtnText.textContent = 'SAVE';
@@ -375,6 +375,23 @@
           closeDrawer(false);
         }
       });
+    }
+
+    // Auto-open customizer drawer when navigated via EDIT DESIGN (?open_customizer=1)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('open_customizer') === '1') {
+        const trigger = document.querySelector('[data-shirt-customize-trigger]');
+        if (trigger) {
+          openCustomizeDrawerForTrigger(trigger);
+        }
+        params.delete('open_customizer');
+        const cleanQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
+      }
+    } catch (_err) {
+      // ignore URL errors
     }
   }
 

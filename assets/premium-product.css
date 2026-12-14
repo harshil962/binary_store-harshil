@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Premium Product Page & Custom Shirt Studio CTA
+   Luxury Fashion / Lifestyle Storefront Styling
+   ========================================================================== */
+
+.product {
+  max-width: 100%;
+}
+
+/* Media Framing */
+.product__media-wrapper .product__media {
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background-color: #f6f5f2;
+  border: 1px solid rgba(var(--color-foreground), 0.06);
+}
+
+/* Info Hierarchy */
+.product__info-container .product__text {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.62);
+}
+
+.product__info-container .product__title h1 {
+  font-family: var(--font-heading-family);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.18;
+}
+
+.product__info-container .price--large {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.product__info-container .quantity {
+  border-radius: 0.3rem;
+}
+
+/* Action Buttons */
+.product-form__buttons .product-form__submit,
+.product-form__buttons .shopify-payment-button__button {
+  min-height: 4.8rem;
+  border-radius: 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.product-form__buttons .product-form__submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Standout Bespoke "Design Your Shirt" Trigger */
+.shirt-configurator__trigger {
+  margin-top: 1.2rem;
+  min-height: 4.8rem;
+  border-radius: 0.3rem;
+  background-color: #111111;
+  color: #ffffff;
+  border: 1px solid #111111;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
+  transition:
+    background-color 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.shirt-configurator__trigger:hover {
+  background-color: #242424;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+
+.shirt-configurator__trigger:active {
+  transform: translateY(0);
+}
+
+.shirt-configurator__trigger::after,
+.shirt-configurator__trigger::before {
+  display: none;
+}
+
+/* Customizer Drawer Visual Polish */
+.shirt-customize-drawer__header {
+  background-color: #ffffff;
+  padding: 1.6rem 2.4rem;
+}
+
+.shirt-customize-drawer__title {
+  font-family: var(--font-heading-family);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.shirt-customize-drawer__preview-col {
+  background-color: #f7f5f2;
+}
+
+.shirt-customize-drawer__footer .product-form__submit {
+  background-color: #111111;
+  color: #ffffff;
+  border-color: #111111;
+  border-radius: 0.3rem;
+  min-height: 4.6rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.shirt-customize-drawer__footer .product-form__submit:hover {
+  background-color: #242424;
+}
+
+@media screen and (max-width: 749px) {
+  .product__info-container .product__title h1 {
+    font-size: 2.4rem;
+  }
+
+  .shirt-customize-drawer__header {
+    padding: 1.2rem 1.6rem;
+  }
+
+  .shirt-customize-drawer__title {
+    font-size: 1.7rem;
+  }
+}

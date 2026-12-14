@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Premium Editorial Hero Banner
+   Luxury Fashion / Lifestyle Storefront Styling
+   ========================================================================== */
+
+.banner--premium {
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+/* Editorial gradient overlay for crisp text contrast without muddying photography */
+.banner--premium.banner--overlay-gradient::after {
+  background: linear-gradient(
+    to top,
+    rgba(12, 12, 12, 0.72) 0%,
+    rgba(12, 12, 12, 0.34) 45%,
+    rgba(12, 12, 12, 0.1) 100%
+  );
+}
+
+/* Mobile-dedicated image handling */
+.banner__media-mobile {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .banner__media--has-mobile .banner__media-desktop {
+    display: none;
+  }
+
+  .banner__media--has-mobile .banner__media-mobile {
+    display: block;
+  }
+}
+
+/* Editorial Content Container */
+.banner--premium .banner__box {
+  max-width: 72rem;
+  padding: 3.2rem 2.4rem;
+}
+
+@media screen and (min-width: 750px) {
+  .banner--premium .banner__box {
+    padding: 4.8rem 4rem;
+  }
+
+  .banner--premium.banner--desktop-transparent .banner__box {
+    padding: 4rem 0;
+    background: transparent;
+  }
+}
+
+/* Eyebrow / Kicker Block */
+.banner__eyebrow {
+  margin: 0 0 1.2rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+/* Heading Typography & Responsive Scaling */
+.banner--premium .banner__heading {
+  font-family: var(--font-heading-family);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.12;
+  margin-bottom: 0;
+  word-break: break-word;
+}
+
+@media screen and (max-width: 749px) {
+  .banner--premium .banner__heading.h0 {
+    font-size: clamp(2.6rem, 7.5vw, 3.8rem);
+  }
+
+  .banner--premium .banner__heading.h1 {
+    font-size: clamp(2.4rem, 6.8vw, 3.4rem);
+  }
+
+  .banner--premium .banner__heading.h2 {
+    font-size: clamp(2rem, 5.8vw, 2.8rem);
+  }
+}
+
+.banner--premium.banner--desktop-transparent .banner__heading,
+.banner--premium.banner--desktop-transparent .banner__eyebrow,
+.banner--premium.banner--desktop-transparent .banner__text {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.24);
+}
+
+/* Body Text */
+.banner--premium .banner__text {
+  margin-top: 1.4rem;
+  font-size: 1.5rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  max-width: 54rem;
+  opacity: 0.92;
+}
+
+.banner--premium.banner--content-align-center .banner__text {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.banner--premium.banner--content-align-right .banner__text {
+  margin-left: auto;
+}
+
+/* Luxury CTA Buttons */
+.banner--premium .banner__buttons {
+  margin-top: 2.4rem;
+  gap: 1.2rem;
+}
+
+.banner--premium .banner__buttons .button {
+  min-height: 4.6rem;
+  padding: 1.2rem 3rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 0.2rem;
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.banner--premium .banner__buttons .button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.banner--premium .banner__buttons .button:active {
+  transform: translateY(0);
+}
+
+.banner--premium .banner__buttons .button--secondary {
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(var(--color-button-text), 0.75);
+}
+
+.banner--premium .banner__buttons .button--secondary:hover {
+  background-color: rgb(var(--color-button-text));
+  color: rgb(var(--color-background));
+  border-color: rgb(var(--color-button-text));
+}
+
+/* Subtle Staggered Entrance */
+.banner--premium .banner__box > * {
+  animation: premiumHeroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.banner--premium .banner__box > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.banner--premium .banner__box > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.banner--premium .banner__box > *:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+@keyframes premiumHeroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner--premium .banner__box > * {
+    animation: none;
+  }
+
+  .banner--premium .banner__buttons .button {
+    transition: none;
+  }
+}

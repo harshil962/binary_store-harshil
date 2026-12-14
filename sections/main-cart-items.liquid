@@ -4,6 +4,8 @@
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
 {{ 'quantity-popover.css' | asset_url | stylesheet_tag }}
+{{ 'shirt-customisation-summary.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'shirt-customisation-summary.js' | asset_url }}" defer="defer"></script>
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -145,23 +147,75 @@
                             {%- endfor -%}
                           {%- endif -%}
 
-                          {%- for property in item.properties -%}
-                            {%- assign property_first_char = property.first | slice: 0 -%}
-                            {%- if property.last != blank and property_first_char != '_' -%}
-                              <div class="product-option">
-                                <dt>{{ property.first }}:</dt>
-                                <dd>
-                                  {%- if property.last contains '/uploads/' -%}
-                                    <a href="{{ property.last }}" class="link" target="_blank">
-                                      {{ property.last | split: '/' | last }}
-                                    </a>
-                                  {%- else -%}
-                                    {{ property.last }}
+                          {%- assign has_shirt_customisation = false -%}
+                          {%- if item.properties['Design'] != blank or item.properties['Collar'] != blank -%}
+                            {%- assign has_shirt_customisation = true -%}
+                          {%- endif -%}
+
+                          {%- if has_shirt_customisation -%}
+                            <div class="cart-customisation-compact">
+                              {%- if item.properties['Design'] != blank -%}
+                                <div class="cart-customisation-compact__design">
+                                  Design: {{ item.properties['Design'] | escape }}
+                                </div>
+                              {%- endif -%}
+                              {%- if item.properties['Size'] != blank or item.properties['Height'] != blank -%}
+                                <div class="cart-customisation-compact__meta">
+                                  {%- if item.properties['Size'] != blank -%}
+                                    <span class="cart-customisation-compact__pill">Size: {{ item.properties['Size'] | escape }}</span>
                                   {%- endif -%}
-                                </dd>
-                              </div>
-                            {%- endif -%}
-                          {%- endfor -%}
+                                  {%- if item.properties['Height'] != blank -%}
+                                    <span class="cart-customisation-compact__pill">Height: {{ item.properties['Height'] | escape }}</span>
+                                  {%- endif -%}
+                                </div>
+                              {%- endif -%}
+                              {%- capture summary_props_json -%}
+                                {
+                                  "title": {{ item.product.title | json }},
+                                  "price": {{ item.final_price | money | json }},
+                                  "image": {% if item.image %}{{ item.image | image_url: width: 300 | json }}{% else %}""{% endif %},
+                                  "url": {{ item.url | json }},
+                                  "properties": {
+                                    {%- assign first_prop = true -%}
+                                    {%- for property in item.properties -%}
+                                      {%- assign p_first = property.first | slice: 0 -%}
+                                      {%- if property.last != blank and p_first != '_' or property.first == '_modified_keys' -%}
+                                        {%- unless first_prop -%},{%- endunless -%}
+                                        {{ property.first | json }}: {{ property.last | json }}
+                                        {%- assign first_prop = false -%}
+                                      {%- endif -%}
+                                    {%- endfor -%}
+                                  }
+                                }
+                              {%- endcapture -%}
+                              <button
+                                type="button"
+                                class="cart-customisation-compact__trigger"
+                                data-view-customisation
+                                data-summary-json="{{ summary_props_json | strip | escape }}"
+                              >
+                                VIEW CUSTOMISATION
+                              </button>
+                            </div>
+                          {%- else -%}
+                            {%- for property in item.properties -%}
+                              {%- assign property_first_char = property.first | slice: 0 -%}
+                              {%- if property.last != blank and property_first_char != '_' -%}
+                                <div class="product-option">
+                                  <dt>{{ property.first }}:</dt>
+                                  <dd>
+                                    {%- if property.last contains '/uploads/' -%}
+                                      <a href="{{ property.last }}" class="link" target="_blank">
+                                        {{ property.last | split: '/' | last }}
+                                      </a>
+                                    {%- else -%}
+                                      {{ property.last }}
+                                    {%- endif -%}
+                                  </dd>
+                                </div>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          {%- endif -%}
                         </dl>
 
                         <p class="product-option">{{ item.selling_plan_allocation.selling_plan.name }}</p>
@@ -455,6 +509,7 @@
       </p>
     </form>
   </div>
+  {% render 'shirt-customisation-summary-drawer' %}
 </cart-items>
 
 {% schema %}

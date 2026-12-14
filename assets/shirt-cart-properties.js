@@ -443,6 +443,9 @@
     }
 
     properties._fabric_code = fabricCode;
+    properties._modified_keys = Array.isArray(configState.modifiedKeys)
+      ? configState.modifiedKeys.join(',')
+      : '';
     properties._design_json = designJson;
 
     if (shipBy !== null) {

@@ -258,15 +258,43 @@ body.shirt-drawer-open {
 
 .shirt-preset-card {
   position: relative;
-  border: 0.1rem solid rgba(var(--color-foreground), 0.16);
+  border: 0.1rem solid rgba(var(--color-foreground), 0.14);
   border-radius: 0.6rem;
   background-color: #ffffff;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.shirt-preset-card:hover {
+  border-color: rgba(var(--color-foreground), 0.35);
 }
 
 .shirt-preset-card.is-selected {
-  border: 0.15rem solid #121212;
-  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.05);
+  border: 0.18rem solid #111111;
+  background-color: #faf9f6;
+  box-shadow: 0 0.4rem 1.4rem rgba(0, 0, 0, 0.06);
+}
+
+.shirt-preset-card__select,
+.shirt-preset-card__select[aria-pressed='true'],
+.shirt-configurator__preset-btn.shirt-preset-card__select,
+.shirt-configurator__preset-btn.shirt-preset-card__select[aria-pressed='true'] {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 1.4rem;
+  padding: 1.4rem;
+  border: 0;
+  background-color: transparent;
+  color: #111111;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.shirt-preset-card__select:hover,
+.shirt-configurator__preset-btn.shirt-preset-card__select:hover {
+  background-color: transparent;
 }
 
 .shirt-preset-card__badge {
@@ -280,19 +308,6 @@ body.shirt-drawer-open {
   font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.2;
-}
-
-.shirt-preset-card__select {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  gap: 1.4rem;
-  padding: 1.4rem;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
 }
 
 .shirt-preset-card__thumb {
@@ -326,10 +341,32 @@ body.shirt-drawer-open {
   gap: 1rem;
 }
 
+.shirt-preset-card__title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
 .shirt-preset-card__title {
   font-size: 1.5rem;
   font-weight: 500;
   color: #121212;
+}
+
+.shirt-preset-card__modified-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.75rem;
+  border-radius: 999px;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 
 .shirt-preset-card__check {
@@ -354,9 +391,10 @@ body.shirt-drawer-open {
 .shirt-preset-card__bullets {
   margin: 0.8rem 0 0;
   padding-left: 1.6rem;
+  text-align: left;
   font-size: 1.25rem;
   line-height: 1.55;
-  color: rgba(var(--color-foreground), 0.72);
+  color: rgba(17, 17, 17, 0.74);
 }
 
 .shirt-preset-card__edit-btn {
@@ -658,6 +696,30 @@ body.shirt-drawer-open {
   position: relative;
 }
 
+@keyframes shirtSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(3.2rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.shirt-configurator--drawer [data-shirt-section='options'].is-slide-in {
+  animation: shirtSlideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.shirt-edit-design-header {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding-bottom: 1.2rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.1);
+}
+
 .shirt-category-drawer {
   display: flex;
   flex-direction: column;
@@ -763,10 +825,18 @@ body.shirt-drawer-open {
     border-right: 0;
     border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.1);
     overflow-y: visible;
+    padding: 1rem 1.4rem;
+  }
+
+  .shirt-customize-drawer__preview-col .shirt-configurator__preview-stage {
+    max-height: 21rem;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
   }
 
   .shirt-customize-drawer__options-col {
     overflow-y: visible;
+    padding: 1.4rem;
   }
 
   .shirt-card-customize-btn {

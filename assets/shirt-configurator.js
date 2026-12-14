@@ -129,8 +129,8 @@
     statusEl.classList.toggle('shirt-configurator__status--error', Boolean(isError));
   }
 
-  function buildPresetSummaryBullets(preset, optionCatalog) {
-    if (typeof preset.summary === 'string' && preset.summary.trim()) {
+  function buildPresetSummaryBullets(preset, optionCatalog, activeOptions) {
+    if (!activeOptions && typeof preset.summary === 'string' && preset.summary.trim()) {
       return preset.summary
         .split(/\r?\n|•/)
         .map((s) => s.trim())
@@ -138,15 +138,15 @@
         .slice(0, 4);
     }
 
-    const defaults = preset.defaultOptions || {};
-    const isShort = defaults.sleeves === 'SLV-SHRT';
+    const sourceOptions = activeOptions || preset.defaultOptions || {};
+    const isShort = sourceOptions.sleeves === 'SLV-SHRT';
     const keys = isShort
       ? ['collar', 'pocket', 'sleeves', 'placket']
       : ['collar', 'pocket', 'cuff', 'placket'];
 
     const bullets = [];
     for (const key of keys) {
-      const code = defaults[key];
+      const code = sourceOptions[key];
       if (!code) continue;
       const name = optionCatalog?.[code]?.name || code;
       bullets.push(name);
@@ -244,13 +244,24 @@
         const titleRow = document.createElement('div');
         titleRow.className = 'shirt-preset-card__title-row';
 
+        const titleGroup = document.createElement('div');
+        titleGroup.className = 'shirt-preset-card__title-group';
+
         const title = document.createElement('span');
         title.className = 'shirt-preset-card__title';
-        title.textContent =
-          isSelected && state.preset.isEdited
-            ? `${preset.name} (Edited)`
-            : preset.name;
-        titleRow.appendChild(title);
+        title.textContent = preset.name;
+        titleGroup.appendChild(title);
+
+        const isModified = Boolean(isSelected && state.preset.isEdited);
+        if (isModified) {
+          card.classList.add('is-modified');
+          const modifiedBadge = document.createElement('span');
+          modifiedBadge.className = 'shirt-preset-card__modified-badge';
+          modifiedBadge.textContent = 'Modified';
+          titleGroup.appendChild(modifiedBadge);
+        }
+
+        titleRow.appendChild(titleGroup);
 
         const check = document.createElement('span');
         check.className = 'shirt-preset-card__check';
@@ -260,7 +271,11 @@
 
         body.appendChild(titleRow);
 
-        const bullets = buildPresetSummaryBullets(preset, optionCatalog);
+        const bullets = buildPresetSummaryBullets(
+          preset,
+          optionCatalog,
+          isModified ? state.designOptions : null
+        );
         if (bullets.length > 0) {
           const list = document.createElement('ul');
           list.className = 'shirt-preset-card__bullets';
@@ -291,7 +306,7 @@
     }
 
     if (summaryEl && state.preset) {
-      const editedSuffix = state.preset.isEdited ? ' (edited)' : '';
+      const editedSuffix = state.preset.isEdited ? ' (Modified)' : '';
       summaryEl.textContent = `Selected preset: ${state.preset.name}${editedSuffix}`;
     }
   }
@@ -789,7 +804,7 @@
 
   function createPreviewController(previewRoot, optionCatalog) {
     if (!previewRoot) {
-      return { render() {} };
+      return { render() {}, setView() {} };
     }
 
     const manifestScript = previewRoot.querySelector('[data-shirt-preview-manifest]');
@@ -934,18 +949,22 @@
       }
     }
 
-    previewRoot.addEventListener('click', function (event) {
-      const btn = event.target?.closest?.('[data-preview-view]');
-      if (!btn) return;
-      const nextView = btn.dataset.previewView;
+    function setView(nextView) {
       if (nextView !== 'front' && nextView !== 'back') return;
+      if (activeView === nextView) return;
       activeView = nextView;
       if (lastState) {
         render(lastState);
       }
+    }
+
+    previewRoot.addEventListener('click', function (event) {
+      const btn = event.target?.closest?.('[data-preview-view]');
+      if (!btn) return;
+      setView(btn.dataset.previewView);
     });
 
-    return { render };
+    return { render, setView };
   }
 
   async function mountConfigurator(root) {
@@ -1049,6 +1068,7 @@
 
       const drawerUi = {
         activeCategoryId: null,
+        showEditDesign: false,
         subTabKey: null,
         draftOptions: null,
         committedMonogram: null,
@@ -1094,6 +1114,7 @@
       commitDraftBySection.set(sectionId, commitDraftOptions);
 
       function closeCategoryDrawer() {
+        const prevCategoryId = drawerUi.activeCategoryId;
         drawerUi.activeCategoryId = null;
         drawerUi.subTabKey = null;
         drawerUi.draftOptions = null;
@@ -1105,6 +1126,9 @@
           categoryDrawer.hidden = true;
           categoryDrawer.setAttribute('aria-hidden', 'true');
         }
+        if (prevCategoryId === 'back') {
+          previewController.setView('front');
+        }
         previewController.render(store.getState());
         syncDrawerLayout();
       }
@@ -1113,6 +1137,11 @@
         if (!isDrawerMode || !categoryDrawer) return;
         const state = store.getState();
         drawerUi.activeCategoryId = categoryId;
+        if (categoryId === 'back') {
+          previewController.setView('back');
+        } else if (categoryId !== 'sizing') {
+          previewController.setView('front');
+        }
         drawerUi.subTabKey = null;
         if (!drawerUi.draftOptions) {
           drawerUi.draftOptions = Object.assign({}, state.designOptions || {});
@@ -1161,8 +1190,14 @@
       function syncDrawerLayout() {
         if (!isDrawerMode) return;
         const isSubOpen = Boolean(drawerUi.activeCategoryId);
-        if (presetsSection) presetsSection.hidden = isSubOpen;
-        if (optionsSection) optionsSection.hidden = isSubOpen;
+        if (presetsSection) {
+          presetsSection.hidden = isSubOpen || drawerUi.showEditDesign;
+        }
+        if (optionsSection) {
+          const shouldShowOptions = !isSubOpen && drawerUi.showEditDesign;
+          optionsSection.hidden = !shouldShowOptions;
+          optionsSection.classList.toggle('is-slide-in', shouldShowOptions);
+        }
         if (monogramSection && drawerUi.activeCategoryId !== 'monogram') {
           monogramSection.hidden = true;
         }
@@ -1173,6 +1208,35 @@
 
       if (isDrawerMode) {
         root.classList.add('shirt-configurator--drawer');
+
+        if (optionsSection) {
+          const existingLabel = optionsSection.querySelector('.shirt-configurator__section-label');
+          if (existingLabel) existingLabel.hidden = true;
+
+          const editHeader = document.createElement('div');
+          editHeader.className = 'shirt-edit-design-header';
+
+          const backToPresetsBtn = document.createElement('button');
+          backToPresetsBtn.type = 'button';
+          backToPresetsBtn.className = 'shirt-category-drawer__back shirt-edit-design-back';
+          backToPresetsBtn.setAttribute('data-drawer-back-presets', '');
+          backToPresetsBtn.textContent = '← Presets';
+          backToPresetsBtn.addEventListener('click', function () {
+            drawerUi.showEditDesign = false;
+            syncDrawerLayout();
+          });
+          editHeader.appendChild(backToPresetsBtn);
+
+          const editTitle = document.createElement('span');
+          editTitle.className = 'shirt-configurator__section-label';
+          editTitle.textContent = 'EDIT DESIGN';
+          editTitle.style.margin = '0';
+          editHeader.appendChild(editTitle);
+
+          optionsSection.insertBefore(editHeader, optionsSection.firstChild);
+        }
+
+        syncDrawerLayout();
 
         categoryDrawer = document.createElement('div');
         categoryDrawer.className = 'shirt-category-drawer';
@@ -1312,6 +1376,10 @@
           try {
             setStatus(statusEl, '');
             store.selectPreset(btn.dataset.presetHandle);
+            if (isDrawerMode) {
+              drawerUi.showEditDesign = true;
+              syncDrawerLayout();
+            }
           } catch (err) {
             setStatus(statusEl, err.message || 'Unable to select preset.', true);
           }

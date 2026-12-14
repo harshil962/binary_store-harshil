@@ -18,6 +18,34 @@
     </summary>
     <div id="menu-drawer" class="gradient menu-drawer motion-reduce color-{{ section.settings.menu_color_scheme }}">
       <div class="menu-drawer__inner-container">
+        <div class="menu-drawer__header">
+          <span class="menu-drawer__title">{{ shop.name | escape }}</span>
+          <button
+            type="button"
+            class="menu-drawer__close-drawer-btn focus-inset"
+            data-drawer-close
+            aria-label="{{ 'accessibility.close' | t }}"
+          >
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </button>
+        </div>
+        <div class="menu-drawer__search">
+          <form action="{{ routes.search_url }}" method="get" role="search" class="menu-drawer__search-form">
+            <label class="visually-hidden" for="MenuDrawer-Search">{{ 'general.search.search' | t }}</label>
+            <input
+              id="MenuDrawer-Search"
+              class="menu-drawer__search-input"
+              type="search"
+              name="q"
+              value="{{ search.terms | escape }}"
+              placeholder="{{ 'general.search.search' | t }}"
+            >
+            <input type="hidden" name="options[prefix]" value="last">
+            <button type="submit" class="menu-drawer__search-submit" aria-label="{{ 'general.search.search' | t }}">
+              {{- 'icon-search.svg' | inline_asset_content -}}
+            </button>
+          </form>
+        </div>
         <div class="menu-drawer__navigation-container">
           <nav class="menu-drawer__navigation">
             <ul class="menu-drawer__menu has-submenu list-menu" role="list">

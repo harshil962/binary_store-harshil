@@ -18,11 +18,15 @@ if (!customElements.get('product-form')) {
         this.isSubmitting = false;
       }
 
-      shouldRedirectToCheckout() {
+      shouldRedirectToCartSummary() {
         return (
-          this.dataset.redirectToCheckout === 'true' ||
+          this.dataset.redirectToCartSummary === 'true' ||
           Boolean(this.closest?.('[data-shirt-customize-drawer]'))
         );
+      }
+
+      shouldRedirectToCheckout() {
+        return this.dataset.redirectToCheckout === 'true';
       }
 
       onSubmitHandler(evt) {
@@ -93,6 +97,11 @@ if (!customElements.get('product-form')) {
             }
 
             this.error = false;
+            if (this.shouldRedirectToCartSummary()) {
+              const cartUrl = (window.routes && window.routes.cart_url) || '/cart';
+              window.location.assign(`${cartUrl}?show_summary=1`);
+              return;
+            }
             if (this.shouldRedirectToCheckout()) {
               window.location.assign('/checkout');
               return;

@@ -76,10 +76,13 @@
 
 /* base */
 
-.page-width {
+.page-width,
+.theme-container {
+  width: 100%;
   max-width: var(--page-width);
   margin: 0 auto;
   padding: 0 1.5rem;
+  box-sizing: border-box;
 }
 
 body:has(.section-header .drawer-menu) .announcement-bar-section .page-width {
@@ -101,7 +104,8 @@ body:has(.section-header .drawer-menu) .announcement-bar-section .page-width {
 }
 
 @media screen and (min-width: 750px) {
-  .page-width {
+  .page-width,
+  .theme-container {
     padding: 0 5rem;
   }
 

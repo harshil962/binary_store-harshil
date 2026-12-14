@@ -1063,10 +1063,16 @@
         isValidNonEmptyString(snapshot.measurementProfile.id) &&
         isValidNonEmptyString(snapshot.measurementProfile.name);
 
+      const presetDefaults = snapshot.preset.defaults || {};
+      const modifiedKeys = Object.keys(snapshot.designOptions || {}).filter(
+        (key) => snapshot.designOptions[key] !== presetDefaults[key]
+      );
+
       const configState = {
         presetHandle: snapshot.preset.handle,
         presetName: snapshot.preset.name,
         designOptions: snapshot.designOptions,
+        modifiedKeys,
         fabricCode: snapshot.fabric.fabricCode,
         sizingType: snapshot.sizing.sizingType,
         sizeCode: snapshot.sizing.sizeCode,

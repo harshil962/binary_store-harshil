@@ -1,0 +1,46 @@
+{% comment %}
+  Renders the right-side Customisation Summary slide-over drawer for cart items.
+{% endcomment %}
+
+<div class="shirt-summary-drawer__backdrop" data-shirt-summary-backdrop hidden></div>
+<aside
+  id="ShirtSummaryDrawer"
+  class="shirt-summary-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Customisation Summary"
+  aria-hidden="true"
+  hidden
+>
+  <div class="shirt-summary-drawer__header">
+    <h2 class="shirt-summary-drawer__title">Customisation Summary</h2>
+    <button
+      type="button"
+      class="shirt-summary-drawer__close"
+      data-shirt-summary-close
+      aria-label="{{ 'accessibility.close' | t }}"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+  </div>
+
+  <div class="shirt-summary-drawer__body">
+    <div class="shirt-summary-drawer__product">
+      <div class="shirt-summary-drawer__thumb">
+        <img src="" alt="" width="72" height="86" data-summary-thumb>
+      </div>
+      <div class="shirt-summary-drawer__product-info">
+        <h3 class="shirt-summary-drawer__product-title" data-summary-product-title></h3>
+        <div class="shirt-summary-drawer__product-price" data-summary-product-price></div>
+      </div>
+    </div>
+
+    <div class="shirt-summary-drawer__rows" data-summary-rows></div>
+  </div>
+
+  <div class="shirt-summary-drawer__footer">
+    <a href="#" class="shirt-summary-drawer__edit-btn" data-summary-edit-btn>
+      EDIT DESIGN
+    </a>
+  </div>
+</aside>

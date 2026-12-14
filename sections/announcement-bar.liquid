@@ -1,5 +1,5 @@
-{{ 'component-slideshow.css' | asset_url | stylesheet_tag }}
-{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+{{ 'premium-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'premium-header.js' | asset_url }}" defer="defer"></script>
 
 {%- liquid
   assign social_icons = true
@@ -9,158 +9,145 @@
   if section.settings.enable_country_selector or section.settings.enable_language_selector
     assign language_country_selector = true
   endif
-  if section.blocks.size > 0
-    assign announcement_bar = true
+  assign has_utilities = false
+  if language_country_selector or section.settings.show_social and social_icons
+    assign has_utilities = true
   endif
 -%}
 
-{% if social_icons %}
+{%- if social_icons and section.settings.show_social -%}
   {{ 'component-list-social.css' | asset_url | stylesheet_tag }}
-{% endif %}
+{%- endif -%}
 
-<div
-  class="utility-bar color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator and section.blocks.size > 0 %} utility-bar--bottom-border{% elsif section.settings.show_line_separator and section.settings.show_social and social_icons%} utility-bar--bottom-border-social-only{% endif %}{% if section.settings.enable_country_selector or section.settings.enable_language_selector %} header-localization{% endif %}"
->
-  <div class="page-width utility-bar__grid{% if announcement_bar and language_country_selector or section.settings.show_social and social_icons %} utility-bar__grid--3-col{% elsif language_country_selector or section.settings.show_social and social_icons %} utility-bar__grid--2-col{% endif %}">
-    {%- if section.settings.show_social and social_icons -%}
-      {%- render 'social-icons' -%}
-    {%- endif -%}
-    {%- if section.blocks.size == 1 -%}
-      <div
-        class="announcement-bar{% if section.settings.show_social %} announcement-bar--one-announcement{% endif %}"
-        role="region"
-        aria-label="{{ 'sections.header.announcement' | t }}"
-        {{ section.blocks.first.shopify_attributes }}
-      >
-        {%- if section.blocks.first.settings.text != blank -%}
-          {%- if section.blocks.first.settings.link != blank -%}
-            <a
-              href="{{ section.blocks.first.settings.link }}"
-              class="announcement-bar__link link link--text focus-inset animate-arrow"
+{%- if section.settings.enable_announcement_bar and section.blocks.size > 0 or has_utilities and section.settings.enable_announcement_bar -%}
+  <premium-announcement-bar
+    class="premium-announcement{% if section.settings.show_line_separator %} premium-announcement--border{% endif %}"
+    data-section-id="{{ section.id }}"
+    data-autoplay="{{ section.settings.auto_rotate }}"
+    data-interval="{{ section.settings.change_slides_speed | times: 1000 }}"
+    data-design-mode="{{ request.design_mode }}"
+    role="region"
+    aria-label="{{ 'sections.header.announcement' | t }}"
+    style="
+      --ab-bg: {{ section.settings.background_color | default: '#111111' }};
+      --ab-color: {{ section.settings.text_color | default: '#ffffff' }};
+      --ab-font-size: {{ section.settings.font_size | default: 12 }}px;
+      --ab-height: {{ section.settings.bar_height | default: 40 }}px;
+    "
+  >
+    <div class="page-width premium-announcement__inner{% if has_utilities %} premium-announcement__inner--with-utilities{% endif %}">
+      {%- if has_utilities -%}
+        <div class="premium-announcement__social">
+          {%- if section.settings.show_social and social_icons -%}
+            {%- render 'social-icons' -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <div
+          class="premium-announcement__viewport{% if section.blocks.size > 1 %} premium-announcement__viewport--has-controls{% endif %}{% if section.settings.enable_close_button and has_utilities == false %} premium-announcement__viewport--has-close{% endif %}"
+        >
+          {%- if section.blocks.size > 1 -%}
+            <button
+              type="button"
+              class="premium-announcement__btn premium-announcement__btn--prev"
+              data-announcement-prev
+              aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
             >
-          {%- endif -%}
-          <p class="announcement-bar__message h5">
-            <span>{{ section.blocks.first.settings.text | escape }}</span>
-            {%- if section.blocks.first.settings.link != blank -%}
-              {{- 'icon-arrow.svg' | inline_asset_content -}}
-            {%- endif -%}
-          </p>
-          {%- if section.blocks.first.settings.link != blank -%}
-            </a>
-          {%- endif -%}
-        {%- endif -%}
-      </div>
-    {%- elsif section.blocks.size > 1 -%}
-      <slideshow-component
-        class="announcement-bar"
-        role="region"
-        aria-roledescription="{{ 'sections.announcements.carousel' | t }}"
-        aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
-      >
-        <div class="announcement-bar-slider slider-buttons">
-          <button
-            type="button"
-            class="slider-button slider-button--prev"
-            name="previous"
-            aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
-            aria-controls="Slider-{{ section.id }}"
-          >
-            <span class="svg-wrapper">
               {{- 'icon-caret.svg' | inline_asset_content -}}
-            </span>
-          </button>
+            </button>
+          {%- endif -%}
+
           <div
-            class="grid grid--1-col slider slider--everywhere"
-            id="Slider-{{ section.id }}"
+            class="premium-announcement__track"
             aria-live="polite"
             aria-atomic="true"
-            data-autoplay="{{ section.settings.auto_rotate }}"
-            data-speed="{{ section.settings.change_slides_speed }}"
           >
             {%- for block in section.blocks -%}
               <div
-                class="slideshow__slide slider__slide grid__item grid--1-col"
-                id="Slide-{{ section.id }}-{{ forloop.index }}"
+                class="premium-announcement__slide{% if forloop.first %} is-active{% endif %}"
+                data-announcement-slide
+                aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
                 {{ block.shopify_attributes }}
-                role="group"
-                aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
-                aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
-                tabindex="-1"
               >
-                <div
-                  class="announcement-bar__announcement"
-                  role="region"
-                  aria-label="{{ 'sections.header.announcement' | t }}"
-                >
-                  {%- if block.settings.text != blank -%}
-                    {%- if block.settings.link != blank -%}
-                      <a
-                        href="{{ block.settings.link }}"
-                        class="announcement-bar__link link link--text focus-inset animate-arrow"
-                      >
-                    {%- endif -%}
-                    <p class="announcement-bar__message h5">
-                      <span>{{ block.settings.text | escape }}</span>
-                      {%- if block.settings.link != blank -%}
+                {%- if block.settings.text != blank -%}
+                  {%- if block.settings.link != blank -%}
+                    <a
+                      href="{{ block.settings.link }}"
+                      class="premium-announcement__link focus-inset"
+                    >
+                      <p class="premium-announcement__message">
+                        <span>{{ block.settings.text | escape }}</span>
+                      </p>
+                      <span class="premium-announcement__arrow" aria-hidden="true">
                         {{- 'icon-arrow.svg' | inline_asset_content -}}
-                      {%- endif -%}
+                      </span>
+                    </a>
+                  {%- else -%}
+                    <p class="premium-announcement__message">
+                      <span>{{ block.settings.text | escape }}</span>
                     </p>
-                    {%- if block.settings.link != blank -%}
-                      </a>
-                    {%- endif -%}
                   {%- endif -%}
-                </div>
+                {%- endif -%}
               </div>
             {%- endfor -%}
           </div>
-          <button
-            type="button"
-            class="slider-button slider-button--next"
-            name="next"
-            aria-label="{{ 'sections.announcements.next_announcement' | t }}"
-            aria-controls="Slider-{{ section.id }}"
-          >
-            <span class="svg-wrapper">
-              {{- 'icon-caret.svg' | inline_asset_content -}}
-            </span>
-          </button>
-        </div>
-      </slideshow-component>
-      {%- if request.design_mode -%}
-        <script src="{{ 'theme-editor.js' | asset_url }}" defer="defer"></script>
-        <style>
-          /* theme editor power preview fix */
-          .announcement-bar-slider .slider__slide[aria-hidden='true'] {
-            visibility: hidden;
-          }
-        </style>
-      {%- endif -%}
-    {%- endif -%}
-    <div class="localization-wrapper">
-      {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-        <localization-form class="small-hide medium-hide">
-          {%- form 'localization', id: 'AnnouncementCountryForm', class: 'localization-form' -%}
-            <div>
-              <h2 class="visually-hidden" id="AnnouncementCountryLabel">{{ 'localization.country_label' | t }}</h2>
-              {%- render 'country-localization', localPosition: 'AnnouncementCountry' -%}
-            </div>
-          {%- endform -%}
-        </localization-form>
-      {% endif %}
 
-      {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-        <localization-form class="small-hide medium-hide">
-          {%- form 'localization', id: 'AnnouncementLanguageForm', class: 'localization-form' -%}
-            <div>
-              <h2 class="visually-hidden" id="AnnouncementLanguageLabel">{{ 'localization.language_label' | t }}</h2>
-              {%- render 'language-localization', localPosition: 'AnnouncementLanguage' -%}
-            </div>
-          {%- endform -%}
-        </localization-form>
+          {%- if section.blocks.size > 1 -%}
+            <button
+              type="button"
+              class="premium-announcement__btn premium-announcement__btn--next"
+              data-announcement-next
+              aria-label="{{ 'sections.announcements.next_announcement' | t }}"
+            >
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if has_utilities -%}
+        <div class="premium-announcement__utilities">
+          <div class="localization-wrapper">
+            {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+              <localization-form class="small-hide medium-hide">
+                {%- form 'localization', id: 'AnnouncementCountryForm', class: 'localization-form' -%}
+                  <div>
+                    <h2 class="visually-hidden" id="AnnouncementCountryLabel">{{ 'localization.country_label' | t }}</h2>
+                    {%- render 'country-localization', localPosition: 'AnnouncementCountry' -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            {%- endif -%}
+
+            {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+              <localization-form class="small-hide medium-hide">
+                {%- form 'localization', id: 'AnnouncementLanguageForm', class: 'localization-form' -%}
+                  <div>
+                    <h2 class="visually-hidden" id="AnnouncementLanguageLabel">{{ 'localization.language_label' | t }}</h2>
+                    {%- render 'language-localization', localPosition: 'AnnouncementLanguage' -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            {%- endif -%}
+          </div>
+        </div>
       {%- endif -%}
     </div>
-  </div>
-</div>
+
+    {%- if section.settings.enable_close_button -%}
+      <button
+        type="button"
+        class="premium-announcement__close"
+        data-announcement-close
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+    {%- endif -%}
+  </premium-announcement-bar>
+{%- endif -%}
 
 {% schema %}
 {
@@ -173,26 +160,46 @@
   "settings": [
     {
       "type": "checkbox",
-      "id": "auto_rotate",
-      "label": "t:sections.announcement-bar.settings.auto_rotate.label",
-      "default": false
+      "id": "enable_announcement_bar",
+      "label": "Enable announcement bar",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors & Typography"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
     },
     {
       "type": "range",
-      "id": "change_slides_speed",
-      "min": 3,
-      "max": 10,
+      "id": "font_size",
+      "min": 10,
+      "max": 18,
       "step": 1,
-      "unit": "s",
-      "label": "t:sections.announcement-bar.settings.change_slides_speed.label",
-      "default": 5
-    },    
+      "unit": "px",
+      "label": "Font size",
+      "default": 12
+    },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-4"
-    },  
+      "type": "range",
+      "id": "bar_height",
+      "min": 30,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Bar height",
+      "default": 40
+    },
     {
       "type": "checkbox",
       "id": "show_line_separator",
@@ -201,12 +208,44 @@
     },
     {
       "type": "header",
+      "content": "Rotation & Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "t:sections.announcement-bar.settings.auto_rotate.label",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "change_slides_speed",
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "label": "Rotation interval",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_close_button",
+      "label": "Show close button",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-4"
+    },
+    {
+      "type": "header",
       "content": "t:sections.announcement-bar.settings.heading_utilities.content"
     },
     {
       "type": "paragraph",
-         "content": "t:sections.announcement-bar.settings.paragraph.content"
-    },             
+      "content": "t:sections.announcement-bar.settings.paragraph.content"
+    },
     {
       "type": "checkbox",
       "id": "show_social",
